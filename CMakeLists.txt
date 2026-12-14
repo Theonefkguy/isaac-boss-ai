@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.16)
+project(isaac_boss_ai LANGUAGES CXX)
+
+add_library(isaac_policy INTERFACE)
+target_compile_features(isaac_policy INTERFACE cxx_std_17)
+target_include_directories(isaac_policy INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+
+add_executable(knight-demo examples/knight.cpp)
+target_link_libraries(knight-demo PRIVATE isaac_policy)
+
+include(CTest)
+if(BUILD_TESTING)
+  foreach(boss IN ITEMS pilot satan isaac blue-baby lamb mega-satan)
+    add_executable(test-${boss} tests/test-${boss}.cpp)
+    target_link_libraries(test-${boss} PRIVATE isaac_policy)
+    # All six suites use assert. Keep checks live in release builds too.
+    if(MSVC)
+      target_compile_options(test-${boss} PRIVATE /UNDEBUG)
+    else()
+      target_compile_options(test-${boss} PRIVATE -UNDEBUG)
+    endif()
+    add_test(NAME ${boss} COMMAND test-${boss})
+  endforeach()
+  add_test(NAME knight-demo COMMAND knight-demo)
+endif()
